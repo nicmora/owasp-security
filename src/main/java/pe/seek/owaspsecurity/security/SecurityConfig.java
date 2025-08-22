@@ -44,6 +44,13 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // Permitir preflights de CORS
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                // Swagger / OpenAPI públicos
+                .requestMatchers(
+                        "/v3/api-docs",
+                        "/v3/api-docs/**",
+                        "/swagger-ui.html",
+                        "/swagger-ui/**"
+                ).permitAll()
                 // Permitir health y raíz
                 .requestMatchers("/", "/actuator/health").permitAll()
                 // H2 console sólo en dev; se deja protegido pero mismo origen

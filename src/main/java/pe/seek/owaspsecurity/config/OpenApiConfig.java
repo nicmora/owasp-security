@@ -1,0 +1,30 @@
+package pe.seek.owaspsecurity.config;
+
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.enums.SecuritySchemeIn;
+import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
+import io.swagger.v3.oas.annotations.info.Contact;
+import io.swagger.v3.oas.annotations.info.Info;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.security.SecurityScheme;
+import org.springframework.context.annotation.Configuration;
+
+@OpenAPIDefinition(
+        info = @Info(
+                title = "OWASP Security API",
+                version = "1.0.0",
+                description = "API de ejemplo protegida con Spring Security (Basic + CSRF)",
+                contact = @Contact(name = "Equipo", email = "support@example.com")
+        ),
+        security = {@SecurityRequirement(name = "basicAuth")}
+)
+@SecurityScheme(
+        name = "basicAuth",
+        type = SecuritySchemeType.HTTP,
+        scheme = "basic",
+        in = SecuritySchemeIn.HEADER
+)
+@Configuration
+public class OpenApiConfig {
+}
+
