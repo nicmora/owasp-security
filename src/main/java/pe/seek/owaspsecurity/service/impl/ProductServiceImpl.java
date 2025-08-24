@@ -5,10 +5,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.seek.owaspsecurity.dto.ProductRequest;
 import pe.seek.owaspsecurity.dto.ProductResponse;
+import pe.seek.owaspsecurity.exception.NotFoundException;
 import pe.seek.owaspsecurity.model.Product;
 import pe.seek.owaspsecurity.repository.ProductRepository;
 import pe.seek.owaspsecurity.service.ProductService;
-import pe.seek.owaspsecurity.web.NotFoundException;
 
 import java.util.List;
 
@@ -67,4 +67,3 @@ public class ProductServiceImpl implements ProductService {
         return new ProductResponse(p.getId(), p.getName(), p.getDescription(), p.getPrice(), p.getCreatedAt());
     }
 }
-

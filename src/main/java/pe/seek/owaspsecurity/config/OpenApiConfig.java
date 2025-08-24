@@ -13,18 +13,18 @@ import org.springframework.context.annotation.Configuration;
         info = @Info(
                 title = "OWASP Security API",
                 version = "1.0.0",
-                description = "API de ejemplo protegida con Spring Security (Basic + CSRF)",
+                description = "API de ejemplo protegida con Spring Security (JWT Bearer)",
                 contact = @Contact(name = "Equipo", email = "support@example.com")
         ),
-        security = {@SecurityRequirement(name = "basicAuth")}
+        security = {@SecurityRequirement(name = "bearerAuth")}
 )
 @SecurityScheme(
-        name = "basicAuth",
+        name = "bearerAuth",
         type = SecuritySchemeType.HTTP,
-        scheme = "basic",
+        scheme = "bearer",
+        bearerFormat = "JWT",
         in = SecuritySchemeIn.HEADER
 )
 @Configuration
 public class OpenApiConfig {
 }
-

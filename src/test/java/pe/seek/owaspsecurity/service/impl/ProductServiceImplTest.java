@@ -11,7 +11,7 @@ import pe.seek.owaspsecurity.dto.ProductRequest;
 import pe.seek.owaspsecurity.dto.ProductResponse;
 import pe.seek.owaspsecurity.model.Product;
 import pe.seek.owaspsecurity.repository.ProductRepository;
-import pe.seek.owaspsecurity.web.NotFoundException;
+import pe.seek.owaspsecurity.exception.NotFoundException;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -163,4 +163,3 @@ class ProductServiceImplTest {
         verify(productRepository, never()).deleteById(any());
     }
 }
-

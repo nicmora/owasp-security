@@ -1,4 +1,4 @@
-package pe.seek.owaspsecurity.web;
+package pe.seek.owaspsecurity.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -49,4 +49,3 @@ public class ProductController {
         productService.delete(id);
     }
 }
-

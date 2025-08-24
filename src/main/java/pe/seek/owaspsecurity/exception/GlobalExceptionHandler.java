@@ -1,4 +1,4 @@
-package pe.seek.owaspsecurity.web;
+package pe.seek.owaspsecurity.exception;
 
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
@@ -62,4 +62,3 @@ public class GlobalExceptionHandler {
 
     }
 }
-

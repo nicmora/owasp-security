@@ -2,25 +2,17 @@
   "info": {
     "_postman_id": "2c3a2c64-9c7f-4f47-9a2e-9f5c6f2f0c20",
     "name": "OWASP Security API",
-    "description": "Colección para probar la API protegida con Basic Auth + CSRF.",
+    "description": "Colección para probar la API protegida con JWT Bearer.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "Health",
+      "name": "Auth - Login as USER (JWT)",
       "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/actuator/health",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "actuator",
-            "health"
-          ]
-        }
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{userUser}}\",\n  \"password\": \"{{userPass}}\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] }
       },
       "response": [],
       "event": [
@@ -29,9 +21,53 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// Captura el token CSRF de la cookie y lo guarda en variable",
-              "const token = pm.cookies.get('XSRF-TOKEN');",
-              "if (token) { pm.collectionVariables.set('csrfToken', token); }",
+              "pm.test('Login 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "if (json && json.token) { pm.environment.set('authToken', json.token); }",
+              "if (json && json.expiresIn) { pm.environment.set('tokenExpiresIn', json.expiresIn); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth - Login as ADMIN (JWT)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{adminUser}}\",\n  \"password\": \"{{adminPass}}\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "if (json && json.token) { pm.environment.set('authToken', json.token); }",
+              "if (json && json.expiresIn) { pm.environment.set('tokenExpiresIn', json.expiresIn); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/actuator/health", "host": ["{{baseUrl}}"], "path": ["actuator","health"] }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
               "pm.test('Health 200', function () { pm.response.to.have.status(200); });"
             ]
           }
@@ -41,185 +77,47 @@
     {
       "name": "Products - List (USER)",
       "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
-            { "key": "username", "value": "{{userUser}}", "type": "string" },
-            { "key": "password", "value": "{{userPass}}", "type": "string" }
-          ]
-        },
         "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "header": [ { "key": "Authorization", "value": "Bearer {{authToken}}" } ],
+        "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api","products"] }
       },
       "response": []
     },
     {
       "name": "Products - Get by id (USER)",
       "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
-            { "key": "username", "value": "{{userUser}}", "type": "string" },
-            { "key": "password", "value": "{{userPass}}", "type": "string" }
-          ]
-        },
         "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products/{{productId}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products",
-            "{{productId}}"
-          ]
-        }
+        "header": [ { "key": "Authorization", "value": "Bearer {{authToken}}" } ],
+        "url": { "raw": "{{baseUrl}}/api/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api","products","{{productId}}"] }
       },
       "response": []
     },
     {
       "name": "Products - Create (ADMIN)",
       "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
-            { "key": "username", "value": "{{adminUser}}", "type": "string" },
-            { "key": "password", "value": "{{adminPass}}", "type": "string" }
-          ]
-        },
         "method": "POST",
-        "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Silla\",\n  \"description\": \"Ergonómica\",\n  \"price\": 350.00\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{authToken}}" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Silla\",\n  \"description\": \"Ergonómica\",\n  \"price\": 350.00\n}" },
+        "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api","products"] }
       },
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// Si no hay csrfToken, intenta inicializarlo llamando a /actuator/health",
-              "if (!pm.collectionVariables.get('csrfToken')) {",
-              "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/actuator/health', method: 'GET' }, function (err, res) {",
-              "    const t = pm.cookies.get('XSRF-TOKEN');",
-              "    if (t) pm.collectionVariables.set('csrfToken', t);",
-              "  });",
-              "}"
-            ]
-          }
-        }
-      ],
       "response": []
     },
     {
       "name": "Products - Update (ADMIN)",
       "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
-            { "key": "username", "value": "{{adminUser}}", "type": "string" },
-            { "key": "password", "value": "{{adminPass}}", "type": "string" }
-          ]
-        },
         "method": "PUT",
-        "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Silla Pro\",\n  \"description\": \"Ergonómica premium\",\n  \"price\": 399.00\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/products/{{productId}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products",
-            "{{productId}}"
-          ]
-        }
+        "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{authToken}}" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Silla Pro\",\n  \"description\": \"Ergonómica premium\",\n  \"price\": 399.00\n}" },
+        "url": { "raw": "{{baseUrl}}/api/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api","products","{{productId}}"] }
       },
       "response": []
     },
     {
       "name": "Products - Delete (ADMIN)",
       "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
-            { "key": "username", "value": "{{adminUser}}", "type": "string" },
-            { "key": "password", "value": "{{adminPass}}", "type": "string" }
-          ]
-        },
         "method": "DELETE",
-        "header": [
-          { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/products/{{productId}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products",
-            "{{productId}}"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "OpenAPI JSON",
-      "request": {
-        "method": "GET",
-        "url": {
-          "raw": "{{baseUrl}}/v3/api-docs",
-          "host": [ "{{baseUrl}}" ],
-          "path": [ "v3", "api-docs" ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Swagger UI",
-      "request": {
-        "method": "GET",
-        "url": {
-          "raw": "{{baseUrl}}/swagger-ui/index.html",
-          "host": [ "{{baseUrl}}" ],
-          "path": [ "swagger-ui", "index.html" ]
-        }
+        "header": [ { "key": "Authorization", "value": "Bearer {{authToken}}" } ],
+        "url": { "raw": "{{baseUrl}}/api/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api","products","{{productId}}"] }
       },
       "response": []
     }
@@ -228,4 +126,3 @@
     { "key": "productId", "value": "1" }
   ]
 }
-
