@@ -231,3 +231,7 @@ src/main/java/pe/seek/owaspsecurity/
 - Más logs de seguridad y auditoría.
 - Tests adicionales E2E y de seguridad (CSRF no aplica aquí por ser JWT stateless).
 
+## Autor y contacto
+
+Proyecto creado y mantenido por:
+- Nicolas Morales — nmorales@seek.pe — https://seek.pe

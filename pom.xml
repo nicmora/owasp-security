@@ -18,7 +18,16 @@
         <license/>
     </licenses>
     <developers>
-        <developer/>
+        <developer>
+            <name>Nicolas Morales</name>
+            <email>nmorales@seek.pe</email>
+            <organization>Seek</organization>
+            <organizationUrl>https://seek.pe</organizationUrl>
+            <roles>
+                <role>developer</role>
+                <role>maintainer</role>
+            </roles>
+        </developer>
     </developers>
     <scm>
         <connection/>

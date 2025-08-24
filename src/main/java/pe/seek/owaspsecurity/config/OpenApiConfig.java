@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
                 title = "OWASP Security API",
                 version = "1.0.0",
                 description = "API de ejemplo protegida con Spring Security (JWT Bearer)",
-                contact = @Contact(name = "Equipo", email = "support@example.com")
+                contact = @Contact(name = "Nicolas Morales", email = "nmorales@seek.pe", url = "https://seek.pe")
         ),
         security = {@SecurityRequirement(name = "bearerAuth")}
 )
